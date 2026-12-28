@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 집 전기·난방비 지원금 3초 체커 | 선앤선즈</title>
+<meta name="description" content="4가지만 고르면 우리 집이 확인해 볼 전기·난방비 혜택과 마감일, 신청할 곳을 알려드려요.">
+<meta property="og:title" content="우리 집 전기·난방비 지원금 3초 체커">
+<meta property="og:description" content="아기 있는 집, 고지서 여기 봤어요? 4가지만 골라 보세요.">
+<meta name="theme-color" content="#FBF6EC">
+<style>
+:root{--bg:#FBF6EC;--card:#fff;--ink:#2F3B31;--sub:#5F6B61;--sage:#4F7153;--sage-l:#E6EEE4;--coral:#B9472D;--coral-l:#FBE7E0;--line:#E2DCCD}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom));min-height:100vh}
+header p{color:var(--sage);font-weight:700;font-size:15px}
+h1{font-size:27px;line-height:1.35;letter-spacing:-.02em;margin-top:4px}
+.bar{display:flex;gap:6px;margin:22px 0 28px}
+.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.bar i.on{background:var(--sage)}
+h2{font-size:22px;line-height:1.4;outline:none}
+.hint{color:var(--sub);font-size:15px;margin-top:6px}
+.opts{display:grid;gap:10px;margin-top:20px}
+button,.go{font:inherit;cursor:pointer}
+.opt{width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;font-size:17px;font-weight:600;color:var(--ink);min-height:58px}
+.opt small{display:block;font-weight:400;font-size:14px;color:var(--sub)}
+.opt:active,.opt[aria-pressed=true]{border-color:var(--sage);background:var(--sage-l)}
+@media(hover:hover){.opt:hover{border-color:var(--sage)}}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.text{background:none;border:0;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:12px 0;margin-top:14px;font-size:15px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.tag{display:inline-block;font-size:13.5px;font-weight:700;border-radius:6px;padding:2px 9px;background:var(--sage-l);color:var(--sage)}
+.tag.hot{background:var(--coral-l);color:var(--coral)}
+.tag.off{background:#EEEBE3;color:var(--sub)}
+.item h3{font-size:19px;margin-top:8px;line-height:1.4}
+.big{font-weight:700;margin-top:4px}
+.item ul{padding-left:18px;margin-top:8px;font-size:15.5px}
+.item li+li{margin-top:4px}
+.go{display:block;text-align:center;text-decoration:none;background:var(--sage);color:#fff;font-weight:700;border-radius:12px;padding:13px;margin-top:14px}
+.note{font-size:14px;color:var(--sub);margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.note p+p{margin-top:6px}
+.note a{color:var(--sage);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header><p>아기 있는 집, 고지서 여기 봤어요?</p><h1>우리 집 전기·난방비<br>지원금 3초 체커</h1></header>
+<div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<section id="app" aria-live="polite"></section>
+<noscript>이 페이지는 자바스크립트를 켜야 볼 수 있어요.</noscript>
+</main>
+<script>
+var KEPCO='https://online.kepco.co.kr',GAS='https://k-gascashback.or.kr',BOKJI='https://www.bokjiro.go.kr';
+var QS=[
+ {k:'baby',q:'태어난 지 3년이 안 된 아기가 있나요?',h:'첫째여도 괜찮아요.',o:[['y','있어요'],['n','없어요']]},
+ {k:'heat',q:'집 난방은 어떤 방식인가요?',h:'관리비나 가스 고지서를 보면 알 수 있어요.',o:[['ind','도시가스 개별난방','집에 보일러가 따로 있어요'],['cen','중앙난방','단지 보일러로 같이 써요'],['dis','지역난방','난방공사 등에서 공급받아요'],['etc','전기, 기름, LPG 등'],['x','잘 모르겠어요']]},
+ {k:'fam',q:'아이가 셋 이상이거나 가족이 5명 이상인가요?',h:'주민등록에 함께 있는 가족 기준으로 골라 주세요.',o:[['kids','아이가 셋 이상이에요'],['five','아이는 둘 이하, 가족은 5명 이상이에요'],['n','둘 다 아니에요']]},
+ {k:'wel',q:'기초생활수급 급여를 받고 있나요?',h:'생계, 의료, 주거, 교육급여 중 하나라도 해당하면 받고 있어요를 골라 주세요. 답은 저장하지 않아요.',o:[['y','받고 있어요'],['n','받지 않아요'],['x','잘 모르겠어요']]}
+];
+// 한국 날짜 기준. 테스트할 때만 주소 뒤에 ?date=2027-01-02 를 붙여요.
+var m=/[?&]date=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+var today=m?m[1]:new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+function left(d){return Math.round((Date.parse(d)-Date.parse(today))/864e5)}
+function dday(d){var n=left(d);return n>0?'마감 '+n+'일 남음':n===0?'오늘 마감':'신청 마감'}
+
+function results(a){
+ var r=[];
+ if(a.baby==='y')r.push({t:'출산가구 전기요금 할인',tag:'신청해야 적용',hot:1,b:'전기요금 30%, 월 최대 16,000원',l:['소득과 상관없고 첫째도 돼요.','신청한 달 요금부터 적용되고, 지난 달은 돌려받지 못해요.','한전ON이나 한전 고객센터 123에서 신청해요. 휴대폰은 지역번호를 먼저 눌러요.','관리비에 전기요금이 같이 나오면 관리사무소에 먼저 물어보세요.','이사하면 새 주소로 다시 신청해요.'].concat(a.fam==='n'?[]:[(a.fam==='kids'?'3자녀 이상':'5인 이상 가구')+' 할인도 해당되지만, 둘 중 금액이 큰 것 하나만 적용돼요.']),u:KEPCO,c:'한전ON 열기'});
+ if(a.fam!=='n'&&a.baby!=='y')r.push({t:a.fam==='kids'?'3자녀 이상 전기요금 할인':'5인 이상 가구 전기요금 할인',tag:'신청해야 적용',b:'전기요금 30%, 월 최대 16,000원',l:['한전ON이나 한전 고객센터 123에서 신청해요.'],u:KEPCO,c:'한전ON 열기'});
+ if(a.wel!=='n'){
+  var over=left('2026-12-31')<0;
+  r.push({t:'에너지바우처',tag:over?'2026년 신청 마감':dday('2026-12-31'),hot:!over,off:over,b:over?'다음 신청 기간을 확인해 주세요':'2026년 12월 31일까지 신청',l:['생계, 의료, 주거, 교육급여를 받는 가구 중 세대원 조건까지 맞아야 해요.',a.baby==='y'?'세대원 조건에 영유아가 있어서, 급여를 받고 있다면 꼭 확인해 보세요.':'세대원 조건은 영유아, 임산부, 노인, 장애인 등이에요.','19세 미만 자녀가 2명 이상이어도 세대원 조건에 맞아요.','주민센터나 복지로에서 신청해요.'],u:BOKJI,c:'복지로 열기',first:!over&&a.wel==='y'});
+  if(a.wel==='y')r.push({t:'수급 가구 전기·가스요금 할인',tag:'신청해야 적용',b:'급여 종류에 따라 할인 금액이 달라요',l:['주민센터에서 요금감면을 한 번에 물어보는 게 편해요.','이미 할인받고 있다면 고지서에 표시돼 있어요.']});
+ }
+ if(a.heat==='ind'||a.heat==='cen'||a.heat==='x'){
+  var g=left('2027-03-31')<0;
+  r.push({t:'도시가스 절약 캐시백',tag:g?'이번 겨울 신청 마감':dday('2027-03-31'),off:g,b:'작년보다 3% 이상 아끼면 1㎥당 50~200원',l:(a.heat==='cen'?['중앙난방은 관리사무소가 단체로 신청해요. 우리 단지가 신청했는지 물어보세요.']:[a.heat==='x'?'도시가스 개별난방이면 직접 신청할 수 있어요.':'K-가스캐시백에서 회원가입하면 신청돼요.','서류 승인까지 끝나야 하니 가입한 뒤 승인 상태도 확인해 주세요.','전에 가입해서 승인받았다면 다시 신청하지 않아도 돼요.']).concat('작년보다 따뜻한 겨울이면 3% 기준이 올라갈 수 있어요.'),u:GAS,c:'K-가스캐시백 열기'});
+ }
+ if(a.heat==='dis')r.push({t:'지역난방 요금 지원',tag:'관리사무소에 확인',b:'도시가스 캐시백 대신 공급사 제도를 확인해요',l:['다자녀나 수급 가구 지원이 있는지 관리사무소나 난방 공급사에 물어보세요.']});
+ if(a.fam==='kids'&&(a.heat==='ind'||a.heat==='cen'||a.heat==='x'))r.push({t:'다자녀 도시가스 요금 할인',tag:'신청해야 적용',b:'18세 미만 아이가 셋 이상인 집',l:['할인 금액은 시기마다 달라서 고지서에 적힌 도시가스 회사에 확인해 주세요.','주민센터에서도 신청할 수 있어요.']});
+ var c=left('2026-12-31')<0;
+ r.push({t:'한전 에너지캐시백',tag:'누구나 확인',b:'아낀 만큼 다음 달 전기요금에서 빼 줘요',l:['지난 2년 같은 달 평균 사용량과 비교해요.','신청한 달 검침분부터 계산하고, 지난 달은 소급되지 않아요.',c?'절감 기준은 바뀔 수 있으니 신청 화면에서 확인해 주세요.':'2026년 12월 검침분까지는 1%만 줄여도 돼요. 1월부터의 기준은 신청 화면에서 확인해 주세요.'],u:KEPCO,c:'한전ON 열기'});
+ return r.sort(function(x,y){return (y.first?1:0)-(x.first?1:0)||(x.off?1:0)-(y.off?1:0)});
+}
+var step=0,ans={},app=document.getElementById('app'),bar=document.getElementById('bar').children;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function draw(focus){
+ app.textContent='';
+ for(var i=0;i<4;i++)bar[i].className=i<=step?'on':'';
+ var h=el('h2');h.tabIndex=-1;
+ if(step<4){
+  var q=QS[step];h.textContent=q.q;app.append(h,el('p','hint',q.h));
+  var box=el('div','opts');
+  q.o.forEach(function(o){var b=el('button','opt',o[1]);b.type='button';b.setAttribute('aria-pressed',ans[q.k]===o[0]);if(o[2])b.append(el('small','',o[2]));b.onclick=function(){ans[q.k]=o[0];step++;draw(1)};box.append(b)});
+  app.append(box);
+  if(step){var p=el('button','text','이전 질문으로');p.type='button';p.onclick=function(){step--;draw(1)};app.append(p)}
+ }else{
+  var r=results(ans),n=r.filter(function(x){return !x.off}).length;
+  h.textContent='우리 집이 확인해 볼 혜택은 '+n+'가지예요';
+  app.append(h,el('p','hint','조건이 맞는지 보고, 위에서부터 확인해 보세요.'));
+  r.forEach(function(x){
+   var d=el('article','item');d.append(el('span','tag'+(x.off?' off':x.hot?' hot':''),x.tag),el('h3','',x.t),el('p','big',x.b));
+   var u=el('ul');x.l.forEach(function(s){u.append(el('li','',s))});d.append(u);
+   if(x.u&&!x.off){var a=el('a','go',x.c);a.href=x.u;a.target='_blank';a.rel='noopener';d.append(a)}
+   app.append(d)});
+  var b=el('button','text','처음부터 다시 하기');b.type='button';b.onclick=function(){step=0;ans={};draw(1)};app.append(b);
+  var f=el('div','note');f.append(el('p','','2026년 12월 28일에 정리한 간단 안내예요. 실제 대상과 금액은 신청 기관에서 최종 확인해 주세요.'),el('p','','고른 답은 저장하거나 보내지 않아요.'));
+  var l=el('p'),k=el('a','','선앤선즈 블로그에서 신청 방법 보기');k.href='https://blog.naver.com/dain2021';k.target='_blank';k.rel='noopener';l.append(k);f.append(l);app.append(f);
+ }
+ if(focus){scrollTo(0,0);h.focus({preventScroll:true})}
+}
+draw();
+</script>
+</body>
+</html>
